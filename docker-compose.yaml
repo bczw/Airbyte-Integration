@@ -1,0 +1,23 @@
+services:
+  dash-app:
+    build: .
+    container_name: dash-app
+    ports:
+      - "8050:8050"
+    environment:
+      # Pass through the Google OAuth variables
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      
+      # Pass the Service Account JSON directly to the container
+      - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
+      
+      # This env var allows Airbyte SDK to talk to Airbyte OSS
+      # If Airbyte runs locally using ab CLI or docker-compose, its host network is accessible here:
+      - AIRBYTE_API_URL=http://host.docker.internal:8000/api/public/v1
+    extra_hosts:
+      # Allows connecting to Airbyte on the host machine using host.docker.internal
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./airbyte_data:/tmp/airbyte_local
+    restart: unless-stopped
